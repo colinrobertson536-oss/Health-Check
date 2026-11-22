@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from 'crypto';
 import { registerProvider } from '../registry';
 import type {
   IntegrationProvider,
@@ -32,13 +33,31 @@ function getClientSecret(): string {
   return secret;
 }
 
+// Whoop allows 100 requests/minute per app. Space requests out so long
+// history backfills never trip the limit, and back off if we do get a 429.
+const MIN_REQUEST_INTERVAL_MS = 650;
+let lastRequestAt = 0;
+
+const sleepMs = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 async function apiRequest(
   url: string,
   accessToken: string,
 ): Promise<unknown> {
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
+  let res: Response;
+  for (let attempt = 0; ; attempt++) {
+    const wait = lastRequestAt + MIN_REQUEST_INTERVAL_MS - Date.now();
+    if (wait > 0) await sleepMs(wait);
+    lastRequestAt = Date.now();
+
+    res = await fetch(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (res.status !== 429 || attempt >= 3) break;
+
+    const retryAfter = Number(res.headers.get('retry-after'));
+    await sleepMs((Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 30) * 1000);
+  }
   if (!res.ok) {
     const body = await res.text().catch(() => '');
     throw new Error(
@@ -63,6 +82,7 @@ async function fetchAllPages(
 
   do {
     const p = new URLSearchParams(params);
+    p.set('limit', '25'); // Whoop's max page size
     if (nextToken) p.set('nextToken', nextToken);
 
     const url = `${API_BASE}${endpoint}?${p.toString()}`;
@@ -171,10 +191,32 @@ const whoopProvider: IntegrationProvider = {
     };
   },
 
+  // Whoop signs webhooks with base64(HMAC-SHA256(timestamp + body, client_secret))
+  // in the X-WHOOP-Signature / X-WHOOP-Signature-Timestamp headers.
+  verifyWebhook(headers: Headers, rawBody: string): boolean {
+    const signature = headers.get('x-whoop-signature');
+    const timestamp = headers.get('x-whoop-signature-timestamp');
+    const secret = process.env.WHOOP_CLIENT_SECRET;
+    if (!signature || !timestamp || !secret) return false;
+
+    // Reject replays older than 10 minutes (timestamp is epoch ms).
+    const ts = Number(timestamp);
+    if (Number.isFinite(ts) && Math.abs(Date.now() - ts) > 10 * 60 * 1000) {
+      return false;
+    }
+
+    const expected = createHmac('sha256', secret)
+      .update(timestamp + rawBody)
+      .digest('base64');
+    const a = Buffer.from(signature);
+    const b = Buffer.from(expected);
+    return a.length === b.length && timingSafeEqual(a, b);
+  },
+
   parseWebhookEvent(body: unknown): WebhookEvent | null {
     const event = body as {
       user_id?: number;
-      id?: number;
+      id?: number | string; // v2: UUID for sleep/workout/recovery events
       type?: string;
     };
     if (!event.user_id || !event.id || !event.type) return null;
@@ -203,9 +245,19 @@ const whoopProvider: IntegrationProvider = {
     const observations: NormalizedObservation[] = [];
 
     if (resourceType === 'recovery') {
-      // Recovery is fetched by cycle ID
+      // Recovery is fetched by cycle ID. In the v2 API, recovery webhooks
+      // carry the associated sleep's UUID, so resolve its cycle first.
+      let cycleId = event.resourceId;
+      if (!/^\d+$/.test(cycleId)) {
+        const sleep = (await apiRequest(
+          `${API_BASE}/activity/sleep/${cycleId}`,
+          accessToken,
+        )) as { cycle_id?: number };
+        if (sleep.cycle_id == null) return observations;
+        cycleId = String(sleep.cycle_id);
+      }
       const rec = (await apiRequest(
-        `${API_BASE}/cycle/${event.resourceId}/recovery`,
+        `${API_BASE}/cycle/${cycleId}/recovery`,
         accessToken,
       )) as {
         created_at?: string;
@@ -288,10 +340,25 @@ const whoopProvider: IntegrationProvider = {
     accessToken: string,
     cursor: string | null,
   ): Promise<SyncResult> {
-    // Cursor is an ISO date; default to 30 days ago on first sync
-    const startDate =
-      cursor ?? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-    const params = new URLSearchParams({ start: startDate });
+    // Cursor is an ISO date. On first sync we backfill the user's entire
+    // Whoop history, walking forward in fixed windows so each call stays
+    // small; the sync runner keeps calling while `hasMore` is true.
+    const DAY = 24 * 60 * 60 * 1000;
+    const WINDOW_MS = 180 * DAY;
+    // Re-read the last few days on every sync: sleeps/recoveries are scored
+    // hours after they start, and duplicates are skipped on insert.
+    const OVERLAP_MS = 3 * DAY;
+
+    const backfillStart = process.env.WHOOP_BACKFILL_START ?? '2016-01-01T00:00:00.000Z';
+    const start = new Date(cursor ?? backfillStart);
+    const now = Date.now();
+    const windowEnd = Math.min(start.getTime() + WINDOW_MS, now);
+    const hasMore = windowEnd < now;
+
+    const params = new URLSearchParams({
+      start: start.toISOString(),
+      end: new Date(windowEnd).toISOString(),
+    });
 
     const observations: NormalizedObservation[] = [];
 
@@ -445,10 +512,11 @@ const whoopProvider: IntegrationProvider = {
       }
     }
 
-    // New cursor = current time
-    const newCursor = new Date().toISOString();
+    const newCursor = hasMore
+      ? new Date(windowEnd).toISOString()
+      : new Date(now - OVERLAP_MS).toISOString();
 
-    return { observations, newCursor };
+    return { observations, newCursor, hasMore };
   },
 };
 

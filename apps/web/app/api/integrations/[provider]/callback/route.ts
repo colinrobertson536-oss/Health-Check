@@ -1,9 +1,11 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { createHmac } from 'crypto';
 import { cookies } from 'next/headers';
 import { getDb } from '@openvitals/database/client';
-import { upsertConnection } from '@openvitals/database';
-import { getProvider, encrypt } from '@/server/integrations';
+import { upsertConnection, getConnectionByProvider } from '@openvitals/database';
+import { getProvider, encrypt, syncProvider } from '@/server/integrations';
+
+export const maxDuration = 300;
 
 function verifyState(
   state: string,
@@ -116,6 +118,22 @@ export async function GET(
       refreshTokenEnc,
       tokenExpiresAt: tokens.expiresAt,
       scopes: provider.scopes.join(','),
+    });
+
+    // Start backfilling history in the background right away; the scheduled
+    // cron job continues it if it doesn't finish within this request.
+    after(async () => {
+      try {
+        const connection = await getConnectionByProvider(db, {
+          userId: stateData.userId,
+          provider: providerId,
+        });
+        if (connection) {
+          await syncProvider(db, connection, provider, { timeBudgetMs: 240_000 });
+        }
+      } catch (err) {
+        console.error(`[integrations/${providerId}/callback] initial sync failed:`, err);
+      }
     });
 
     return NextResponse.redirect(

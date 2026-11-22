@@ -1,15 +1,14 @@
 import { NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'crypto';
-import { and, eq } from 'drizzle-orm';
 import { getDb } from '@openvitals/database/client';
 import {
   getConnectionByProviderUserId,
   updateConnectionTokens,
   updateSyncStatus,
   ensureDataSource,
-  observations,
 } from '@openvitals/database';
 import { getProvider, encrypt, decrypt } from '@/server/integrations';
+import { insertObservations } from '@/server/integrations/sync';
 
 function getWebhookSecret(providerId: string): string | null {
   const providerKey = `${providerId.toUpperCase().replace(/[^A-Z0-9]/g, '_')}_WEBHOOK_SECRET`;
@@ -71,7 +70,10 @@ export async function POST(
   }
 
   const rawBody = await request.text();
-  if (!verifyWebhookRequest(request, providerId, rawBody)) {
+  const verified =
+    provider.verifyWebhook?.(request.headers, rawBody) ||
+    verifyWebhookRequest(request, providerId, rawBody);
+  if (!verified) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
 
@@ -164,38 +166,12 @@ export async function POST(
       provider: providerId,
     });
 
-    let insertedCount = 0;
-    for (const obs of newObservations) {
-      const existing = await db
-        .select({ id: observations.id })
-        .from(observations)
-        .where(
-          and(
-            eq(observations.userId, connection.userId),
-            eq(observations.metricCode, obs.metricCode),
-            eq(observations.observedAt, obs.observedAt),
-            eq(observations.dataSourceId, dataSourceId),
-          ),
-        )
-        .limit(1);
-
-      if (existing.length === 0) {
-        await db.insert(observations).values({
-          userId: connection.userId,
-          metricCode: obs.metricCode,
-          category: obs.category,
-          valueNumeric: obs.valueNumeric,
-          valueText: obs.valueText,
-          unit: obs.unit,
-          observedAt: obs.observedAt,
-          dataSourceId,
-          status: 'extracted',
-          confidenceScore: 1.0,
-          metadataJson: obs.metadataJson ?? null,
-        });
-        insertedCount++;
-      }
-    }
+    const insertedCount = await insertObservations(
+      db,
+      connection.userId,
+      dataSourceId,
+      newObservations,
+    );
 
     // Update sync timestamp
     await updateSyncStatus(db, {

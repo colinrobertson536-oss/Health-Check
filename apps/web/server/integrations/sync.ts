@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, gte, lte } from 'drizzle-orm';
 import { observations } from '@openvitals/database';
 import {
   updateConnectionTokens,
@@ -6,7 +6,7 @@ import {
   ensureDataSource,
 } from '@openvitals/database';
 import type { Database } from '@openvitals/database';
-import type { IntegrationProvider } from './types';
+import type { IntegrationProvider, NormalizedObservation, SyncResult } from './types';
 import { encrypt, decrypt } from './encryption';
 
 interface ConnectionRow {
@@ -18,45 +18,46 @@ interface ConnectionRow {
   lastSyncCursor: string | null;
 }
 
+export interface SyncOptions {
+  /**
+   * Stop starting new backfill windows after this many ms. The cursor is
+   * saved after every window, so the next run (cron or manual) resumes
+   * where this one left off.
+   */
+  timeBudgetMs?: number;
+}
+
+const DEFAULT_TIME_BUDGET_MS = 45_000;
+
 export async function syncProvider(
   db: Database,
   connection: ConnectionRow,
   provider: IntegrationProvider,
-): Promise<{ count: number }> {
+  options: SyncOptions = {},
+): Promise<{ count: number; complete: boolean }> {
   if (!connection.accessTokenEnc) {
     throw new Error('Connection has no access token');
   }
+
+  const startedAt = Date.now();
+  const timeBudgetMs = options.timeBudgetMs ?? DEFAULT_TIME_BUDGET_MS;
 
   let accessToken = decrypt(connection.accessTokenEnc);
   let refreshToken = connection.refreshTokenEnc
     ? decrypt(connection.refreshTokenEnc)
     : null;
+  let refreshTokenEnc = connection.refreshTokenEnc;
 
-  const hasRefreshToken = !!refreshToken;
-  const tokenExpiresAt = connection.tokenExpiresAt;
-  console.log(
-    `[sync] ${provider.id}: hasRefreshToken=${hasRefreshToken}, tokenExpiresAt=${tokenExpiresAt?.toISOString() ?? 'null'}`,
-  );
-
-  // Refresh tokens if expired (with 5-minute buffer) and refresh token available
-  const now = new Date();
-  const buffer = 5 * 60 * 1000;
-  const needsRefresh =
-    refreshToken &&
-    tokenExpiresAt &&
-    tokenExpiresAt.getTime() - buffer < now.getTime();
-
-  if (needsRefresh && refreshToken) {
-    console.log(`[sync] ${provider.id}: proactive token refresh (expired or expiring soon)`);
+  async function refresh() {
+    if (!refreshToken) throw new Error('No refresh token available');
     const newTokens = await provider.refreshTokens(refreshToken);
-    const encAccess = encrypt(newTokens.accessToken);
     const encRefresh = newTokens.refreshToken
       ? encrypt(newTokens.refreshToken)
-      : connection.refreshTokenEnc;
+      : refreshTokenEnc;
 
     await updateConnectionTokens(db, {
       id: connection.id,
-      accessTokenEnc: encAccess,
+      accessTokenEnc: encrypt(newTokens.accessToken),
       refreshTokenEnc: encRefresh!,
       tokenExpiresAt: newTokens.expiresAt,
     });
@@ -64,37 +65,29 @@ export async function syncProvider(
     accessToken = newTokens.accessToken;
     if (newTokens.refreshToken) {
       refreshToken = newTokens.refreshToken;
+      refreshTokenEnc = encRefresh;
     }
   }
 
-  // Fetch data with 401 retry
-  let result;
-  try {
-    result = await provider.fetchData(accessToken, connection.lastSyncCursor);
-  } catch (err: unknown) {
-    if (err instanceof Error && err.message.includes('401') && refreshToken) {
-      console.log(`[sync] ${provider.id}: 401 received, attempting token refresh and retry`);
-      // Try refreshing and retrying once
-      const newTokens = await provider.refreshTokens(refreshToken);
-      const encAccess = encrypt(newTokens.accessToken);
-      const encRefresh = newTokens.refreshToken
-        ? encrypt(newTokens.refreshToken)
-        : connection.refreshTokenEnc;
+  // Refresh tokens if expired (with 5-minute buffer) and refresh token available
+  const buffer = 5 * 60 * 1000;
+  if (
+    refreshToken &&
+    connection.tokenExpiresAt &&
+    connection.tokenExpiresAt.getTime() - buffer < Date.now()
+  ) {
+    console.log(`[sync] ${provider.id}: proactive token refresh`);
+    await refresh();
+  }
 
-      await updateConnectionTokens(db, {
-        id: connection.id,
-        accessTokenEnc: encAccess,
-        refreshTokenEnc: encRefresh!,
-        tokenExpiresAt: newTokens.expiresAt,
-      });
-
-      result = await provider.fetchData(
-        newTokens.accessToken,
-        connection.lastSyncCursor,
-      );
-    } else {
-      if (err instanceof Error && err.message.includes('401') && !refreshToken) {
-        console.error(`[sync] ${provider.id}: 401 received but no refresh token available — cannot retry`);
+  async function fetchWithRetry(cursor: string | null): Promise<SyncResult> {
+    try {
+      return await provider.fetchData(accessToken, cursor);
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message.includes('401') && refreshToken) {
+        console.log(`[sync] ${provider.id}: 401 received, refreshing token and retrying`);
+        await refresh();
+        return provider.fetchData(accessToken, cursor);
       }
       throw err;
     }
@@ -106,48 +99,101 @@ export async function syncProvider(
     provider: provider.id,
   });
 
-  // Insert observations, skipping duplicates
+  let cursor = connection.lastSyncCursor;
   let insertedCount = 0;
-  for (const obs of result.observations) {
-    // Check for existing observation with same user+metric+time+source
-    const existing = await db
-      .select({ id: observations.id })
-      .from(observations)
-      .where(
-        and(
-          eq(observations.userId, connection.userId),
-          eq(observations.metricCode, obs.metricCode),
-          eq(observations.observedAt, obs.observedAt),
-          eq(observations.dataSourceId, dataSourceId),
-        ),
-      )
-      .limit(1);
+  let complete = false;
 
-    if (existing.length === 0) {
-      await db.insert(observations).values({
-        userId: connection.userId,
-        metricCode: obs.metricCode,
-        category: obs.category,
-        valueNumeric: obs.valueNumeric,
-        valueText: obs.valueText,
-        unit: obs.unit,
-        observedAt: obs.observedAt,
-        dataSourceId,
-        status: 'extracted',
-        confidenceScore: 1.0,
-        metadataJson: obs.metadataJson ?? null,
-      });
-      insertedCount++;
+  // Walk forward window by window until caught up or out of time.
+  for (;;) {
+    const result = await fetchWithRetry(cursor);
+    insertedCount += await insertObservations(
+      db,
+      connection.userId,
+      dataSourceId,
+      result.observations,
+    );
+
+    cursor = result.newCursor;
+    await updateSyncStatus(db, {
+      id: connection.id,
+      lastSyncAt: new Date(),
+      lastSyncCursor: cursor,
+      lastSyncError: null,
+    });
+
+    if (!result.hasMore) {
+      complete = true;
+      break;
+    }
+    if (Date.now() - startedAt > timeBudgetMs) {
+      console.log(
+        `[sync] ${provider.id}: time budget reached, backfill will resume from ${cursor}`,
+      );
+      break;
     }
   }
 
-  // Update sync status
-  await updateSyncStatus(db, {
-    id: connection.id,
-    lastSyncAt: new Date(),
-    lastSyncCursor: result.newCursor,
-    lastSyncError: null,
-  });
+  return { count: insertedCount, complete };
+}
 
-  return { count: insertedCount };
+/**
+ * Insert observations, skipping any that already exist for the same
+ * user + metric + timestamp + source. Uses one lookup query per batch
+ * rather than one per observation, which matters for multi-year backfills.
+ */
+export async function insertObservations(
+  db: Database,
+  userId: string,
+  dataSourceId: string,
+  incoming: NormalizedObservation[],
+): Promise<number> {
+  if (incoming.length === 0) return 0;
+
+  const times = incoming.map((o) => o.observedAt.getTime());
+  const minAt = new Date(Math.min(...times));
+  const maxAt = new Date(Math.max(...times));
+
+  const existing = await db
+    .select({
+      metricCode: observations.metricCode,
+      observedAt: observations.observedAt,
+    })
+    .from(observations)
+    .where(
+      and(
+        eq(observations.userId, userId),
+        eq(observations.dataSourceId, dataSourceId),
+        gte(observations.observedAt, minAt),
+        lte(observations.observedAt, maxAt),
+      ),
+    );
+
+  const key = (metricCode: string, at: Date) => `${metricCode}|${at.getTime()}`;
+  const seen = new Set(existing.map((e) => key(e.metricCode, e.observedAt)));
+
+  const rows = [];
+  for (const obs of incoming) {
+    const k = key(obs.metricCode, obs.observedAt);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    rows.push({
+      userId,
+      metricCode: obs.metricCode,
+      category: obs.category,
+      valueNumeric: obs.valueNumeric,
+      valueText: obs.valueText,
+      unit: obs.unit,
+      observedAt: obs.observedAt,
+      dataSourceId,
+      status: 'extracted' as const,
+      confidenceScore: 1.0,
+      metadataJson: obs.metadataJson ?? null,
+    });
+  }
+
+  for (let i = 0; i < rows.length; i += 500) {
+    await db.insert(observations).values(rows.slice(i, i + 500));
+  }
+
+  return rows.length;
 }

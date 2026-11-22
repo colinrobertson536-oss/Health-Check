@@ -12,6 +12,8 @@ export interface IntegrationProvider {
   parseWebhookEvent?(body: unknown): WebhookEvent | null;
   /** Fetch and normalize a single record referenced by a webhook event. */
   fetchWebhookRecord?(accessToken: string, event: WebhookEvent): Promise<NormalizedObservation[]>;
+  /** Verify a webhook using the provider's native signing scheme. */
+  verifyWebhook?(headers: Headers, rawBody: string): boolean;
 }
 
 export interface TokenSet {
@@ -33,6 +35,8 @@ export interface NormalizedObservation {
 export interface SyncResult {
   observations: NormalizedObservation[];
   newCursor: string | null;
+  /** True when the provider has more historical data to fetch (backfill in progress). */
+  hasMore?: boolean;
 }
 
 export interface WebhookEvent {
