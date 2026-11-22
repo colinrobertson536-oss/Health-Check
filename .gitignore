@@ -38,3 +38,4 @@ apps/web/e2e/screenshots/
 # misc
 *.log
 *.tsbuildinfo
+.neon

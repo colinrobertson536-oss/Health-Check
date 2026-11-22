@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@openvitals/common": "workspace:*",
+    "@vercel/functions": "^3.11.3",
     "drizzle-orm": "^0.45.1",
     "pg": "^8.20.0"
   },
