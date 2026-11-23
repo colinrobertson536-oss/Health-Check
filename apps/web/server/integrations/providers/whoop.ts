@@ -97,6 +97,33 @@ async function fetchAllPages(
   return allRecords;
 }
 
+interface WhoopCycle {
+  created_at?: string;
+  score?: {
+    strain?: number;
+    average_heart_rate?: number;
+    max_heart_rate?: number;
+  };
+}
+
+/** A Whoop cycle (one physiological day) → strain + daily average/max heart rate. */
+function cycleObservations(
+  cycle: WhoopCycle,
+  metadataJson: Record<string, unknown>,
+): NormalizedObservation[] {
+  const date = cycle.created_at ? new Date(cycle.created_at) : null;
+  if (!date || !cycle.score) return [];
+  const out: NormalizedObservation[] = [];
+  const add = (metricCode: string, value: number | undefined, unit: string | null, category = 'wearable') => {
+    if (value != null && value > 0)
+      out.push({ metricCode, category, valueNumeric: value, valueText: null, unit, observedAt: date, metadataJson });
+  };
+  add('strain_score', cycle.score.strain, null);
+  add('heart_rate_avg_daily', cycle.score.average_heart_rate, 'bpm', 'vital_sign');
+  add('heart_rate_max_daily', cycle.score.max_heart_rate, 'bpm', 'vital_sign');
+  return out;
+}
+
 const whoopProvider: IntegrationProvider = {
   id: 'whoop',
   name: 'Whoop',
@@ -284,14 +311,8 @@ const whoopProvider: IntegrationProvider = {
       const cycle = (await apiRequest(
         `${API_BASE}/cycle/${event.resourceId}`,
         accessToken,
-      )) as {
-        created_at?: string;
-        score?: { strain?: number };
-      };
-
-      const date = cycle.created_at ? new Date(cycle.created_at) : null;
-      if (date && cycle.score?.strain != null)
-        observations.push({ metricCode: 'strain_score', category: 'wearable', valueNumeric: cycle.score.strain, valueText: null, unit: null, observedAt: date, metadataJson: { source: 'whoop', webhook: true } });
+      )) as WhoopCycle;
+      observations.push(...cycleObservations(cycle, { source: 'whoop', webhook: true }));
     } else if (resourceType === 'sleep') {
       const sleep = (await apiRequest(
         `${API_BASE}/activity/sleep/${event.resourceId}`,
@@ -435,26 +456,10 @@ const whoopProvider: IntegrationProvider = {
       '/cycle',
       accessToken,
       params,
-    )) as Array<{
-      created_at?: string;
-      score?: {
-        strain?: number;
-      };
-    }>;
+    )) as Array<WhoopCycle>;
 
     for (const cycle of cycles) {
-      const date = cycle.created_at ? new Date(cycle.created_at) : null;
-      if (!date || !cycle.score?.strain) continue;
-
-      observations.push({
-        metricCode: 'strain_score',
-        category: 'wearable',
-        valueNumeric: cycle.score.strain,
-        valueText: null,
-        unit: null,
-        observedAt: date,
-        metadataJson: { source: 'whoop' },
-      });
+      observations.push(...cycleObservations(cycle, { source: 'whoop' }));
     }
 
     // Fetch sleep data → sleep_duration, respiratory_rate

@@ -15,6 +15,7 @@ import {
   FileText,
   Settings,
   ListChecks,
+  Heart,
   Microscope,
   GitCompareArrows,
   Cable,
@@ -74,6 +75,13 @@ const PAGES: SearchResult[] = [
     title: "Uploads",
     href: "/uploads",
     icon: Upload,
+    category: "page",
+  },
+  {
+    id: "p-heart",
+    title: "Heart Health",
+    href: "/heart",
+    icon: Heart,
     category: "page",
   },
   {

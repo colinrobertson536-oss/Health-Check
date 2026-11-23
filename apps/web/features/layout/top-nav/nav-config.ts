@@ -14,6 +14,7 @@ import {
   GitCompareArrows,
   HeartPulse,
   Stethoscope,
+  Heart,
   type LucideIcon,
 } from "lucide-react";
 
@@ -27,6 +28,7 @@ export interface NavItem {
 // Primary navigation — main dashboard sections
 export const navigation: NavItem[] = [
   { name: "Home", href: "/home", icon: LayoutDashboard },
+  { name: "Heart", href: "/heart", icon: Heart },
   { name: "Timeline", href: "/timeline", icon: Clock },
   { name: "Labs", href: "/labs", icon: TestTubes },
   { name: "Medications", href: "/medications", icon: Pill },

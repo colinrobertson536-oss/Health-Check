@@ -1,5 +1,6 @@
 import { createRouter } from "./init";
 import { observationsRouter } from "./routers/observations";
+import { heartRouter } from "./routers/heart";
 import { medicationsRouter } from "./routers/medications";
 import { importJobsRouter } from "./routers/importJobs";
 import { sharingRouter } from "./routers/sharing";
@@ -15,6 +16,7 @@ import { encountersRouter } from "./routers/encounters";
 
 export const appRouter = createRouter({
   observations: observationsRouter,
+  heart: heartRouter,
   medications: medicationsRouter,
   importJobs: importJobsRouter,
   sharing: sharingRouter,

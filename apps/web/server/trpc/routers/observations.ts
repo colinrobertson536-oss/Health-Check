@@ -51,6 +51,8 @@ export const observationsRouter = createRouter({
         metricCode: input.metricCode,
         dateFrom: input.dateFrom,
         dateTo: input.dateTo,
+        // Wearables produce a point per day; don't truncate multi-year history.
+        limit: 5000,
       });
 
       const dataPoints = rows.map((r) => ({
