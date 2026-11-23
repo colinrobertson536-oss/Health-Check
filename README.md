@@ -139,7 +139,7 @@ RENDER_WORKER_URL=http://localhost:4000
 RENDER_WEBHOOK_SECRET=dev-secret-change-me
 
 # App
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+APP_URL=http://localhost:3000
 NODE_ENV=development
 ```
 
@@ -215,7 +215,7 @@ For production deployments:
 1. Set `BLOB_STORAGE_PROVIDER=vercel` and configure `BLOB_READ_WRITE_TOKEN` for file uploads.
 2. Use a managed Postgres instance and set `DATABASE_URL`.
 3. Set strong values for `BETTER_AUTH_SECRET` and `ENCRYPTION_KEY`.
-4. Configure `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to your production domain.
+4. Set `BETTER_AUTH_URL` to your production origin. Set `APP_URL` to the same origin if your deployment does not provide `VERCEL_PROJECT_PRODUCTION_URL`.
 
 ## Contributing
 

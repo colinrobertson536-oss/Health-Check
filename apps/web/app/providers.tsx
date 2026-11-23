@@ -8,13 +8,9 @@ import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { Toaster } from '@/components/ui/sonner';
 import { ModalProvider } from '@/components/modal/provider';
 import { trpc } from '@/lib/trpc/client';
-import { Analytics } from "@vercel/analytics/next"
-function getBaseUrl() {
-  if (typeof window !== 'undefined') return '';
-  return process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
-}
+import { Analytics } from '@vercel/analytics/next';
 
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({ children, appUrl }: { children: ReactNode; appUrl: string }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -31,7 +27,7 @@ export function Providers({ children }: { children: ReactNode }) {
     trpc.createClient({
       links: [
         httpBatchLink({
-          url: `${getBaseUrl()}/api/trpc`,
+          url: typeof window === 'undefined' ? `${appUrl}/api/trpc` : '/api/trpc',
           transformer: superjson,
         }),
       ],

@@ -3,6 +3,7 @@ import { createHmac } from 'crypto';
 import { cookies } from 'next/headers';
 import { getDb } from '@openvitals/database/client';
 import { upsertConnection, getConnectionByProvider } from '@openvitals/database';
+import { getAppUrl } from '@/lib/app-url';
 import { getProvider, encrypt, syncProvider } from '@/server/integrations';
 
 export const maxDuration = 300;
@@ -38,7 +39,7 @@ export async function GET(
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
   const error = url.searchParams.get('error');
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+  const appUrl = getAppUrl();
 
   if (error) {
     return NextResponse.redirect(

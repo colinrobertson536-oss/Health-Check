@@ -5,6 +5,7 @@ import { createRouter, protectedProcedure, publicProcedure } from '../init';
 import { getActiveGrants, sharePolicies, accessGrants, shareTemplates, users, medications, conditions, observations as observationsTable } from '@openvitals/database';
 import { emitEvent } from '@openvitals/events';
 import crypto from 'crypto';
+import { getAppUrl } from '@/lib/app-url';
 
 export const sharingRouter = createRouter({
   createPolicy: protectedProcedure
@@ -63,8 +64,7 @@ export const sharingRouter = createRouter({
         })
         .returning();
 
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
-      const shareUrl = `${baseUrl}/shared/${token}`;
+      const shareUrl = `${getAppUrl()}/shared/${token}`;
 
       emitEvent({
         type: 'share.created',

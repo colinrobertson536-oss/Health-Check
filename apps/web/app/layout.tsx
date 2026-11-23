@@ -3,6 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { Providers } from "./providers";
+import { getAppUrl } from "@/lib/app-url";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={cn(GeistSans.variable, GeistMono.variable, 'antialiased')}>
       <body className="antialiased">
-        <Providers>{children}</Providers>
+        <Providers appUrl={getAppUrl()}>{children}</Providers>
       </body>
     </html>
   );

@@ -64,10 +64,11 @@ openssl rand -hex 16
 | `INTEGRATION_WEBHOOK_SECRET` | secret #3 |
 | `ENCRYPTION_KEY` | the 32-char key |
 | `BETTER_AUTH_URL` | `https://<your-app>.vercel.app` |
-| `NEXT_PUBLIC_APP_URL` | `https://<your-app>.vercel.app` |
 | `WHOOP_CLIENT_ID` | from step 5 |
 | `WHOOP_CLIENT_SECRET` | from step 5 |
 | `NODE_ENV` | `production` |
+
+Enable Vercel's system environment variables so the app can use `VERCEL_PROJECT_PRODUCTION_URL`. Set `APP_URL` to your production origin if you need to override that domain.
 
 Optional: `AI_GATEWAY_API_KEY` turns on the AI chat and document parsing. `BLOB_STORAGE_PROVIDER=vercel` + `BLOB_READ_WRITE_TOKEN` are only needed for uploading lab PDFs. Whoop doesn't need either.
 
@@ -79,7 +80,8 @@ Optional: `AI_GATEWAY_API_KEY` turns on the AI chat and document parsing. `BLOB_
 2. **Redirect URL:** `https://<your-app>.vercel.app/api/integrations/whoop/callback`
 3. **Scopes:** read:recovery, read:cycles, read:sleep, read:workout, read:profile, read:body_measurement
 4. **Webhook URL:** `https://<your-app>.vercel.app/api/integrations/whoop/webhook`, model version **v2**
-5. Copy the Client ID and Client Secret into Vercel (`WHOOP_CLIENT_ID`, `WHOOP_CLIENT_SECRET`), then **Redeploy**.
+5. **Privacy policy URL:** `https://<your-app>.vercel.app/privacy`
+6. Copy the Client ID and Client Secret into Vercel (`WHOOP_CLIENT_ID`, `WHOOP_CLIENT_SECRET`), then **Redeploy**.
 
 ## 6. Connect your band
 

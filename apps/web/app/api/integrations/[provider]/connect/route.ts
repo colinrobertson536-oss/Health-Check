@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createHmac, randomBytes } from 'crypto';
 import { cookies, headers } from 'next/headers';
+import { getAppUrl } from '@/lib/app-url';
 import { auth } from '@/server/auth';
 import { getProvider } from '@/server/integrations';
 
@@ -46,7 +47,7 @@ export async function GET(
     path: '/',
   });
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+  const appUrl = getAppUrl();
   const redirectUri = `${appUrl}/api/integrations/${providerId}/callback`;
   const authUrl = provider.buildAuthUrl(state, redirectUri);
 

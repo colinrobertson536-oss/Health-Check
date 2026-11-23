@@ -2,8 +2,10 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { getDb } from '@openvitals/database/client';
 import { users, sessions, accounts, verifications } from '@openvitals/database';
+import { getAppUrl } from '@/lib/app-url';
 
 export const auth = betterAuth({
+  baseURL: getAppUrl(),
   database: drizzleAdapter(getDb(), {
     provider: 'pg',
     schema: { user: users, session: sessions, account: accounts, verification: verifications },
