@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { and, asc, eq, gte, inArray } from "drizzle-orm";
-import { observations } from "@openvitals/database";
+import { dataSources, observations } from "@openvitals/database";
 import { createRouter, protectedProcedure } from "../init";
 
 /** Metrics shown on the Heart page, in display order. */
@@ -42,15 +42,21 @@ export const heartRouter = createRouter({
           value: observations.valueNumeric,
           unit: observations.unit,
           observedAt: observations.observedAt,
+          provider: dataSources.provider,
         })
         .from(observations)
+        .leftJoin(dataSources, and(
+          eq(observations.dataSourceId, dataSources.id),
+          eq(observations.userId, dataSources.userId),
+          eq(dataSources.type, "integration"),
+        ))
         .where(and(...conditions))
         .orderBy(asc(observations.observedAt))
         .limit(40_000);
 
       const series: Record<
         string,
-        { date: string; value: number; unit: string | null }[]
+        { date: string; value: number; unit: string | null; provider: string | null }[]
       > = Object.fromEntries(HEART_METRICS.map((m) => [m, []]));
 
       for (const r of rows) {
@@ -59,6 +65,7 @@ export const heartRouter = createRouter({
           date: r.observedAt.toISOString(),
           value: r.value,
           unit: r.unit,
+          provider: r.provider,
         });
       }
 

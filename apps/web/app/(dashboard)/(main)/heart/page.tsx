@@ -14,6 +14,7 @@ import { Heart, TrendingDown, TrendingUp, Minus, Cable } from "lucide-react";
 import { trpc } from "@/lib/trpc/client";
 import { cn } from "@/lib/utils";
 import { TitleActionHeader } from "@/components/title-action-header";
+import { HeartVisualizer } from "./heart-visualizer";
 
 const RANGES = [
   { key: "1m", label: "1M", days: 30 },
@@ -314,6 +315,7 @@ export default function HeartPage() {
         </div>
       ) : (
         <>
+          <HeartVisualizer series={series} cutoff={cutoff} />
           <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {METRICS.filter((m) => SUMMARY_CODES.includes(m.code)).map((m) => (
               <SummaryCard key={m.code} metric={m} points={series[m.code] ?? []} />
