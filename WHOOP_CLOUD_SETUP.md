@@ -79,6 +79,7 @@ Optional: `AI_GATEWAY_API_KEY` turns on the AI chat and document parsing. `BLOB_
 1. Go to https://developer-dashboard.whoop.com, sign in with your Whoop account and create an app.
 2. **Redirect URL:** `https://<your-app>.vercel.app/api/integrations/whoop/callback`
 3. **Scopes:** read:recovery, read:cycles, read:sleep, read:workout, read:profile, read:body_measurement
+   OpenVitals also requests `offline` when connecting so cloud sync can refresh its access.
 4. **Webhook URL:** `https://<your-app>.vercel.app/api/integrations/whoop/webhook`, model version **v2**
 5. **Privacy policy URL:** `https://<your-app>.vercel.app/privacy`
 6. Copy the Client ID and Client Secret into Vercel (`WHOOP_CLIENT_ID`, `WHOOP_CLIENT_SECRET`), then **Redeploy**.

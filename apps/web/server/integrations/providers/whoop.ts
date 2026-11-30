@@ -13,6 +13,7 @@ const TOKEN_URL = 'https://api.prod.whoop.com/oauth/oauth2/token';
 const API_BASE = 'https://api.prod.whoop.com/developer/v2';
 
 const SCOPES = [
+  'offline',
   'read:recovery',
   'read:cycles',
   'read:sleep',
