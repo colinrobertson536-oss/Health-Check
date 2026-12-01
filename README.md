@@ -1,11 +1,11 @@
 <p align="center">
-  <h1 align="center">OpenVitals</h1>
+  <h1 align="center">Health Check</h1>
 </p>
 
 <p align="center">
-  The open-source platform for understanding your health data.
+  A self-hosted WHOOP and heart history dashboard built on OpenVitals.
   <br />
-  <a href="https://openvitals.io"><strong>openvitals.io</strong></a> · <a href="https://github.com/zmeyer44/OpenVitals/issues">Issues</a> · <a href="https://github.com/zmeyer44/OpenVitals">GitHub</a>
+  <a href="https://github.com/colinrobertson536-oss/Health-Check"><strong>Health Check on GitHub</strong></a> · <a href="https://github.com/zmeyer44/OpenVitals">OpenVitals upstream</a>
 </p>
 
 <p align="center">
@@ -19,6 +19,35 @@
 <p align="center">⭐ Star this repo to help others discover it</p>
 
 ---
+
+## Install Health Check
+
+Install [Node.js 22+](https://nodejs.org) and [Docker with Compose](https://docs.docker.com/compose/install/), then clone this repository with a GitHub account that has access.
+
+```bash
+git clone https://github.com/colinrobertson536-oss/Health-Check.git
+cd Health-Check
+node scripts/setup-local.mjs
+docker compose --profile app up --build -d
+```
+
+The setup command creates an ignored `.env` with generated secrets. Compose starts Postgres, applies the included migrations, and starts the web app. Open [the local sign-up page](http://localhost:3000/register), create an account, complete the setup screens, then open **Heart**. Docker stores the database and uploaded files in named volumes.
+
+To stop the app, run `docker compose --profile app down`. To update, pull the latest Git changes and repeat the Compose startup command. If a local port is already in use, set `WEB_PORT` or `POSTGRES_PORT` in `.env`. When changing the web port, also update `APP_URL` and `BETTER_AUTH_URL` to the new local origin.
+
+### See live heart rate
+
+1. On your phone, open WHOOP and go to the device icon → **Device Settings → Status**. Turn on **Heart Rate Broadcast**. [WHOOP device settings](https://support.whoop.com/s/article/Navigating-the-WHOOP-Mobile-App?language=en_US)
+2. Open **Heart** in a browser with Web Bluetooth, such as Chrome on a supported desktop, with Bluetooth enabled. Use `http://localhost:3000` for a local install or an HTTPS URL for a hosted install. [Chrome Web Bluetooth support](https://developer.chrome.com/docs/capabilities/bluetooth)
+3. Click **Pair Bluetooth** and choose your nearby band. Incoming BPM and its recent trace stay in the current browser tab.
+
+### Sync recorded WHOOP history
+
+For recorded recovery, resting heart rate, HRV, and daily trends, create your own WHOOP developer app and follow the [WHOOP cloud setup guide](WHOOP_CLOUD_SETUP.md). Register the HTTPS callback for your own deployment and keep its client secret in that deployment's environment settings. After connecting under **Integrations**, open **Heart** to browse recorded days and see how recent readings compare with your personal history.
+
+A clinician uses an ECG tracing to confirm AFib. The Heart page shows BPM and descriptive changes in your recorded readings. [AFib guideline](https://professional.heart.org/en/science-news/2023-acc-aha-accp-hrs-guideline-for-the-diagnosis-and-management-of-atrial-fibrillation)
+
+## About OpenVitals
 
 OpenVitals parses, normalizes, and tracks health records from any lab, provider, or format. Upload a PDF from Quest Diagnostics, sync your Whoop, or import a CSV — AI extracts every value, maps it to standard codes, and lets you track trends across years of results. Every observation traces back to its source with full provenance, confidence scoring, and a complete audit trail.
 
@@ -76,7 +105,7 @@ openvitals/
     └── ingestion-worker/        # Background worker for async document processing
 ```
 
-## Self-Hosting Guide
+## Native Development
 
 ### Prerequisites
 
@@ -87,8 +116,8 @@ openvitals/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/zmeyer44/OpenVitals.git
-cd OpenVitals
+git clone https://github.com/colinrobertson536-oss/Health-Check.git
+cd Health-Check
 ```
 
 ### 2. Install dependencies
@@ -112,10 +141,11 @@ If you have your own Postgres instance, skip this step and set `DATABASE_URL` ac
 ### 4. Configure environment variables
 
 ```bash
-cp .env.example .env
+node scripts/setup-local.mjs
+test -e apps/web/.env.local || cp .env apps/web/.env.local
 ```
 
-The defaults in `.env.example` are configured for local development and will work out of the box with the Docker Compose database. Open `.env` and review:
+The defaults in `.env.example` work with the Docker Compose database. Keep the generated secrets in your local environment files. Update both files when changing local settings.
 
 ```bash
 # Database — matches docker-compose.yml defaults
@@ -158,13 +188,13 @@ These are not required for basic local development but enable additional feature
 ### 5. Run database migrations
 
 ```bash
-pnpm db:migrate
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/openvitals pnpm --filter @openvitals/database db:migrate
 ```
 
 Optionally, seed the database with sample data:
 
 ```bash
-pnpm db:seed
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/openvitals pnpm --filter @openvitals/database db:seed
 ```
 
 ### 6. Start the development servers

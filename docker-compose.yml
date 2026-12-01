@@ -1,8 +1,15 @@
+x-app: &app
+  build: .
+  image: ${HEALTH_CHECK_IMAGE:-health-check:local}
+  profiles: ["app"]
+
+x-local-database: &local-database postgresql://postgres:postgres@postgres:5432/openvitals
+
 services:
   postgres:
     image: postgres:16-alpine
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -15,5 +22,38 @@ services:
       timeout: 5s
       retries: 5
 
+  migrate:
+    <<: *app
+    command: ["pnpm", "--filter", "@openvitals/database", "db:migrate"]
+    environment:
+      DATABASE_URL: *local-database
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: *local-database
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      WHOOP_CLIENT_ID: ${WHOOP_CLIENT_ID:-}
+      WHOOP_CLIENT_SECRET: ${WHOOP_CLIENT_SECRET:-}
+      WHOOP_BACKFILL_START: ${WHOOP_BACKFILL_START:-}
+      CRON_SECRET: ${CRON_SECRET:-}
+      INTEGRATION_WEBHOOK_SECRET: ${INTEGRATION_WEBHOOK_SECRET:-}
+      BLOB_STORAGE_PROVIDER: local
+      LOCAL_BLOB_DIR: /data/blobs
+    volumes:
+      - blobs:/data/blobs
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
 volumes:
   pgdata:
+  blobs:

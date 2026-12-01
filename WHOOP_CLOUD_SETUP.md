@@ -1,4 +1,4 @@
-# Run OpenVitals in the cloud with your Whoop
+# Run Health Check in the cloud with your WHOOP
 
 Once it's deployed, your data flows like this, and none of it touches your computer:
 
@@ -13,27 +13,23 @@ Whoop band ──► Whoop phone app ──► Whoop cloud
 
 When you first connect Whoop, the app **backfills your full Whoop history** (from 2016 onward, or `WHOOP_BACKFILL_START`). It covers recovery, HRV, resting HR, SpO2, strain, sleep duration and respiratory rate. A long history may take a couple of runs to finish. Each run saves its progress and the next one picks up from there. Press **Sync** on the Integrations page to speed it up.
 
-Everything below is free tier. It takes about 20 minutes.
+Use your own database and WHOOP developer app for this deployment. For an on-device BPM display, follow the [Bluetooth setup](README.md#see-live-heart-rate).
 
 ---
 
 ## 1. Put the code on your GitHub
 
-Create a new **private** repo on GitHub (e.g. `openvitals`), then from this folder:
-
-```bash
-git remote set-url origin https://github.com/<you>/openvitals.git
-git add -A && git commit -m "Cloud Whoop sync" && git push -u origin main
-```
+Make a copy of [Health Check](https://github.com/colinrobertson536-oss/Health-Check) in a GitHub repository you control, then clone your copy. Use it as the source repository for Vercel.
 
 ## 2. Create a database (Neon)
 
 1. Sign up at https://neon.tech and create a project (Postgres 16).
 2. Copy the **connection string** (starts with `postgresql://…`, with `?sslmode=require`).
-3. Create the tables. From this folder:
+3. Run the commands below from your checkout with Node.js 22+. Use the direct connection string for migrations.
 
 ```bash
-DATABASE_URL="<your neon connection string>" npx pnpm@9.15.0 db:migrate
+npx --yes pnpm@9.15.4 install --frozen-lockfile
+DATABASE_URL_UNPOOLED="<your direct Neon connection string>" npx --yes pnpm@9.15.4 --filter @openvitals/database db:migrate
 ```
 
 ## 3. Generate secrets
