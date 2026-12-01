@@ -14,6 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import { PulseMesh } from "./pulse-mesh";
+import { getWhoopDailyReadings, type HeartObservation } from "./whoop-readings";
 
 const METRICS = {
   resting_heart_rate: { label: "Resting heart rate", unit: "bpm" },
@@ -24,7 +25,6 @@ const METRICS = {
 } as const;
 
 type MetricCode = keyof typeof METRICS;
-type Point = { date: string; value: number; provider: string | null };
 type RecordedDay = { date: string; readings: Partial<Record<MetricCode, number>> };
 
 const METRIC_CODES = Object.keys(METRICS) as MetricCode[];
@@ -42,19 +42,14 @@ function formatDay(date: string) {
   return dateFormat.format(new Date(date + "T00:00:00Z"));
 }
 
-function getRecordedDays(series: Record<string, Point[]>, cutoff: number): RecordedDay[] {
+function getRecordedDays(series: Record<string, HeartObservation[]>, cutoff: number): RecordedDay[] {
   const byDate = new Map<string, RecordedDay["readings"]>();
 
   for (const code of METRIC_CODES) {
-    for (const point of series[code] ?? []) {
-      if (point.provider !== "whoop" || !Number.isFinite(point.value)) continue;
-      const timestamp = Date.parse(point.date);
-      if (!Number.isFinite(timestamp) || timestamp < cutoff) continue;
-
-      const date = point.date.slice(0, 10);
-      const readings = byDate.get(date) ?? {};
+    for (const point of getWhoopDailyReadings(series[code] ?? [], cutoff)) {
+      const readings = byDate.get(point.day) ?? {};
       readings[code] = point.value;
-      byDate.set(date, readings);
+      byDate.set(point.day, readings);
     }
   }
 
@@ -67,7 +62,7 @@ export function HeartVisualizer({
   series,
   cutoff,
 }: {
-  series: Record<string, Point[]>;
+  series: Record<string, HeartObservation[]>;
   cutoff: number;
 }) {
   const id = useId();

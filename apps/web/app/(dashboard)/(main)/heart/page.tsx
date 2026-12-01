@@ -15,6 +15,8 @@ import { trpc } from "@/lib/trpc/client";
 import { cn } from "@/lib/utils";
 import { TitleActionHeader } from "@/components/title-action-header";
 import { HeartVisualizer } from "./heart-visualizer";
+import { LatestHeartTrends } from "./latest-heart-trends";
+import { LiveHeartRate } from "./live-heart-rate";
 
 const RANGES = [
   { key: "1m", label: "1M", days: 30 },
@@ -261,7 +263,7 @@ export default function HeartPage() {
   const { data, isLoading } = trpc.heart.overview.useQuery(
     { days: days == null ? null : Math.max(days, 37) },
     // Keep showing the current charts while a different range loads.
-    { placeholderData: (prev) => prev },
+    { placeholderData: (prev) => prev, refetchOnWindowFocus: true },
   );
 
   const series = data?.series ?? {};
@@ -291,6 +293,9 @@ export default function HeartPage() {
           </div>
         }
       />
+
+      <LiveHeartRate />
+      <LatestHeartTrends />
 
       {isLoading ? (
         <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
