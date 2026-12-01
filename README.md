@@ -39,7 +39,7 @@ To stop the app, run `docker compose --profile app down`. To update, pull the la
 
 1. On your phone, open WHOOP and go to the device icon → **Device Settings → Status**. Turn on **Heart Rate Broadcast**. [WHOOP device settings](https://support.whoop.com/s/article/Navigating-the-WHOOP-Mobile-App?language=en_US)
 2. Open **Heart** in a browser with Web Bluetooth, such as Chrome on a supported desktop, with Bluetooth enabled. Use `http://localhost:3000` for a local install or an HTTPS URL for a hosted install. [Chrome Web Bluetooth support](https://developer.chrome.com/docs/capabilities/bluetooth)
-3. Click **Pair Bluetooth** and choose your nearby band. Incoming BPM and its recent trace stay in the current browser tab.
+3. Click **Pair Bluetooth** and choose your nearby band. If the band is missing, close the picker and click **Scan all devices**. Incoming BPM and its recent trace stay in the current browser tab.
 
 ### Sync recorded WHOOP history
 

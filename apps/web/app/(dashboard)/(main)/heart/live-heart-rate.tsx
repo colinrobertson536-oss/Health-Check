@@ -5,6 +5,7 @@ import { Bluetooth } from "lucide-react";
 import { Line, LineChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import {
   getHeartRateBluetooth,
+  getHeartRateDeviceOptions,
   HEART_RATE_MEASUREMENT,
   HEART_RATE_SERVICE,
   readHeartRate,
@@ -47,7 +48,7 @@ export function LiveHeartRate() {
     setMessage(message);
   }
 
-  async function connect() {
+  async function connect(scanAll = false) {
     const bluetooth = getHeartRateBluetooth();
     if (!bluetooth || active.current) return;
 
@@ -56,9 +57,11 @@ export function LiveHeartRate() {
     setState("pairing");
     setMessage("");
 
+    let selectedDevice = false;
     try {
-      const device = await bluetooth.requestDevice({ filters: [{ services: [HEART_RATE_SERVICE] }] });
+      const device = await bluetooth.requestDevice(getHeartRateDeviceOptions(scanAll));
       if (active.current !== attempt) return;
+      selectedDevice = true;
       const gatt = device.gatt;
       if (!gatt) throw new Error("Missing GATT connection");
 
@@ -105,8 +108,18 @@ export function LiveHeartRate() {
       if (active.current === attempt) setState("connected");
     } catch (error) {
       if (active.current !== attempt) return;
-      const canceled = error instanceof DOMException && error.name === "NotFoundError";
-      disconnect(canceled ? "No Bluetooth device selected." : "Couldn’t connect. Check Heart Rate Broadcast and try again.");
+      const errorName = error instanceof DOMException ? error.name : undefined;
+      if (errorName === "NotFoundError" && selectedDevice) {
+        disconnect("The selected device’s heart-rate service is unavailable. Check Heart Rate Broadcast and try again.");
+      } else if (errorName === "NotFoundError") {
+        disconnect(scanAll
+          ? "No device selected. Check that Bluetooth is on and Heart Rate Broadcast is enabled."
+          : "No device selected. If your band is missing, try Scan all devices.");
+      } else if (errorName === "NotAllowedError" || errorName === "SecurityError") {
+        disconnect("Check Bluetooth permissions in your browser and device settings, then try again.");
+      } else {
+        disconnect("Couldn’t connect. Check Heart Rate Broadcast and try again.");
+      }
     }
   }
 
@@ -125,15 +138,27 @@ export function LiveHeartRate() {
           </p>
         </div>
         {supported && (
-          <button
-            type="button"
-            onClick={() => state === "connected" ? disconnect() : void connect()}
-            disabled={state === "pairing"}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-accent-500 disabled:opacity-50"
-          >
-            <Bluetooth className="size-3.5" aria-hidden="true" />
-            {state === "connected" ? "Disconnect Bluetooth" : state === "pairing" ? "Pairing…" : "Pair Bluetooth"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => state === "connected" ? disconnect() : void connect()}
+              disabled={state === "pairing"}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-accent-500 disabled:opacity-50"
+            >
+              <Bluetooth className="size-3.5" aria-hidden="true" />
+              {state === "connected" ? "Disconnect Bluetooth" : state === "pairing" ? "Pairing…" : "Pair Bluetooth"}
+            </button>
+            {state !== "connected" && (
+              <button
+                type="button"
+                onClick={() => void connect(true)}
+                disabled={state === "pairing"}
+                className="min-h-9 rounded-md px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-accent-500 disabled:opacity-50"
+              >
+                Scan all devices
+              </button>
+            )}
+          </div>
         )}
       </header>
       {status && <p role="status" className="border-t px-4 py-2 text-xs text-neutral-600 sm:px-5">{status}</p>}

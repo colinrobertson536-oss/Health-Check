@@ -14,13 +14,33 @@ export type HeartRateCharacteristic = EventTarget & {
   readonly value?: DataView;
   startNotifications(): Promise<unknown>;
 };
+type HeartRateService = typeof HEART_RATE_SERVICE;
+type DeviceFilter = { services: HeartRateService[] } | { namePrefix: string };
+type DeviceOptions = { optionalServices: HeartRateService[] } & (
+  { filters: DeviceFilter[] } | { acceptAllDevices: true }
+);
 type Bluetooth = {
-  requestDevice(options: { filters: { services: typeof HEART_RATE_SERVICE[] }[] }): Promise<Monitor>;
+  requestDevice(options: DeviceOptions): Promise<Monitor>;
 };
 
 export function getHeartRateBluetooth() {
   if (!window.isSecureContext) return undefined;
   return (navigator as Navigator & { bluetooth?: Bluetooth }).bluetooth;
+}
+
+export function getHeartRateDeviceOptions(scanAll: boolean): DeviceOptions {
+  const services: HeartRateService[] = [HEART_RATE_SERVICE];
+  if (scanAll) return { acceptAllDevices: true, optionalServices: services };
+
+  return {
+    filters: [
+      { services },
+      { namePrefix: "WHOOP" },
+      { namePrefix: "Whoop" },
+      { namePrefix: "whoop" },
+    ],
+    optionalServices: services,
+  };
 }
 
 export function readHeartRate(value?: DataView): number | null {
