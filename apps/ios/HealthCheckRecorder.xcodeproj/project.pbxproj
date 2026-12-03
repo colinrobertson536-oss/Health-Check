@@ -1,0 +1,188 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 60;
+    objects = {
+
+/* Begin PBXBuildFile section */
+        100000000000000000000001 /* RecorderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000001 /* RecorderApp.swift */; };
+        100000000000000000000002 /* RecorderModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000002 /* RecorderModel.swift */; };
+        100000000000000000000003 /* SessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000003 /* SessionKeychain.swift */; };
+        100000000000000000000004 /* RecorderCore in Frameworks */ = {isa = PBXBuildFile; productRef = 500000000000000000000002 /* RecorderCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+        200000000000000000000001 /* RecorderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecorderApp.swift; sourceTree = "<group>"; };
+        200000000000000000000002 /* RecorderModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecorderModel.swift; sourceTree = "<group>"; };
+        200000000000000000000003 /* SessionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionKeychain.swift; sourceTree = "<group>"; };
+        200000000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+        200000000000000000000005 /* HealthCheckRecorder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = HealthCheckRecorder.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+        300000000000000000000001 /* Frameworks */ = {
+            isa = PBXFrameworksBuildPhase;
+            buildActionMask = 2147483647;
+            files = (100000000000000000000004 /* RecorderCore in Frameworks */);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+        400000000000000000000001 = {
+            isa = PBXGroup;
+            children = (400000000000000000000002 /* Recorder */, 400000000000000000000003 /* Products */);
+            sourceTree = "<group>";
+        };
+        400000000000000000000002 /* Recorder */ = {
+            isa = PBXGroup;
+            children = (
+                200000000000000000000001 /* RecorderApp.swift */,
+                200000000000000000000002 /* RecorderModel.swift */,
+                200000000000000000000003 /* SessionKeychain.swift */,
+                200000000000000000000004 /* Info.plist */,
+            );
+            path = Recorder;
+            sourceTree = "<group>";
+        };
+        400000000000000000000003 /* Products */ = {
+            isa = PBXGroup;
+            children = (200000000000000000000005 /* HealthCheckRecorder.app */);
+            name = Products;
+            sourceTree = "<group>";
+        };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+        600000000000000000000001 /* HealthCheckRecorder */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = 700000000000000000000002;
+            buildPhases = (
+                300000000000000000000002 /* Sources */,
+                300000000000000000000001 /* Frameworks */,
+            );
+            buildRules = ();
+            dependencies = ();
+            name = HealthCheckRecorder;
+            packageProductDependencies = (500000000000000000000002 /* RecorderCore */);
+            productName = HealthCheckRecorder;
+            productReference = 200000000000000000000005 /* HealthCheckRecorder.app */;
+            productType = "com.apple.product-type.application";
+        };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+        600000000000000000000002 /* Project object */ = {
+            isa = PBXProject;
+            attributes = {
+                LastUpgradeCheck = 1600;
+                TargetAttributes = { 600000000000000000000001 = { CreatedOnToolsVersion = 16.0; }; };
+            };
+            buildConfigurationList = 700000000000000000000001;
+            compatibilityVersion = "Xcode 15.0";
+            developmentRegion = en;
+            hasScannedForEncodings = 0;
+            knownRegions = (en, Base);
+            mainGroup = 400000000000000000000001;
+            packageReferences = (500000000000000000000001 /* Local RecorderCore package */);
+            productRefGroup = 400000000000000000000003 /* Products */;
+            projectDirPath = "";
+            projectRoot = "";
+            targets = (600000000000000000000001 /* HealthCheckRecorder */);
+        };
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+        300000000000000000000002 /* Sources */ = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (
+                100000000000000000000001 /* RecorderApp.swift in Sources */,
+                100000000000000000000002 /* RecorderModel.swift in Sources */,
+                100000000000000000000003 /* SessionKeychain.swift in Sources */,
+            );
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+        800000000000000000000001 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                ALWAYS_SEARCH_USER_PATHS = NO;
+                IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+                SDKROOT = iphoneos;
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+            };
+            name = Debug;
+        };
+        800000000000000000000002 /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                ALWAYS_SEARCH_USER_PATHS = NO;
+                IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+                SDKROOT = iphoneos;
+                SWIFT_COMPILATION_MODE = wholemodule;
+            };
+            name = Release;
+        };
+        800000000000000000000003 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CODE_SIGN_STYLE = Automatic;
+                CURRENT_PROJECT_VERSION = 1;
+                GENERATE_INFOPLIST_FILE = NO;
+                INFOPLIST_FILE = Recorder/Info.plist;
+                MARKETING_VERSION = 1.0;
+                PRODUCT_BUNDLE_IDENTIFIER = org.openvitals.healthcheck.recorder;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = 1;
+            };
+            name = Debug;
+        };
+        800000000000000000000004 /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CODE_SIGN_STYLE = Automatic;
+                CURRENT_PROJECT_VERSION = 1;
+                GENERATE_INFOPLIST_FILE = NO;
+                INFOPLIST_FILE = Recorder/Info.plist;
+                MARKETING_VERSION = 1.0;
+                PRODUCT_BUNDLE_IDENTIFIER = org.openvitals.healthcheck.recorder;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SWIFT_VERSION = 5.0;
+                TARGETED_DEVICE_FAMILY = 1;
+            };
+            name = Release;
+        };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+        700000000000000000000001 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (800000000000000000000001 /* Debug */, 800000000000000000000002 /* Release */);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        700000000000000000000002 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (800000000000000000000003 /* Debug */, 800000000000000000000004 /* Release */);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+        500000000000000000000001 /* Local RecorderCore package */ = {isa = XCLocalSwiftPackageReference; relativePath = "."; };
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+        500000000000000000000002 /* RecorderCore */ = {isa = XCSwiftPackageProductDependency; package = 500000000000000000000001; productName = RecorderCore; };
+/* End XCSwiftPackageProductDependency section */
+    };
+    rootObject = 600000000000000000000002 /* Project object */;
+}

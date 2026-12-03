@@ -43,6 +43,10 @@ To stop the app, run `docker compose --profile app down`. To update, pull the la
 
 In Brave, open `brave://flags/#brave-web-bluetooth-api`, set **Web Bluetooth API** to **Enabled**, and relaunch the browser before pairing. [Brave Web Bluetooth setting](https://github.com/brave/brave-core/pull/19470)
 
+### Record with an iPhone
+
+The iPhone recorder saves timestamped Bluetooth heart-rate readings while the phone is locked. Open the recorder to sync the saved readings, then use **Heart → Recorded heart rate** to examine a time window or download the selected day's CSV. [Install and use the iPhone recorder](apps/ios/README.md)
+
 ### Sync recorded WHOOP history
 
 For recorded recovery, resting heart rate, HRV, and daily trends, create your own WHOOP developer app and follow the [WHOOP cloud setup guide](WHOOP_CLOUD_SETUP.md). Register the HTTPS callback for your own deployment and keep its client secret in that deployment's environment settings. After connecting under **Integrations**, open **Heart** to browse recorded days and see how recent readings compare with your personal history.
