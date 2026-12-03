@@ -41,6 +41,8 @@ To stop the app, run `docker compose --profile app down`. To update, pull the la
 2. Open **Heart** in a browser with Web Bluetooth, such as Chrome on a supported desktop, with Bluetooth enabled. Use `http://localhost:3000` for a local install or an HTTPS URL for a hosted install. [Chrome Web Bluetooth support](https://developer.chrome.com/docs/capabilities/bluetooth)
 3. Click **Pair Bluetooth** and choose your nearby band. If the band is missing, close the picker and click **Scan all devices**. Incoming BPM and its recent trace stay in the current browser tab.
 
+In Brave, open `brave://flags/#brave-web-bluetooth-api`, set **Web Bluetooth API** to **Enabled**, and relaunch the browser before pairing. [Brave Web Bluetooth setting](https://github.com/brave/brave-core/pull/19470)
+
 ### Sync recorded WHOOP history
 
 For recorded recovery, resting heart rate, HRV, and daily trends, create your own WHOOP developer app and follow the [WHOOP cloud setup guide](WHOOP_CLOUD_SETUP.md). Register the HTTPS callback for your own deployment and keep its client secret in that deployment's environment settings. After connecting under **Integrations**, open **Heart** to browse recorded days and see how recent readings compare with your personal history.

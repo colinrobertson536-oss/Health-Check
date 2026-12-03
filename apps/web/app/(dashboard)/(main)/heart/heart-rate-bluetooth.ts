@@ -20,6 +20,7 @@ type DeviceOptions = { optionalServices: HeartRateService[] } & (
   { filters: DeviceFilter[] } | { acceptAllDevices: true }
 );
 type Bluetooth = {
+  getAvailability?(): Promise<boolean>;
   requestDevice(options: DeviceOptions): Promise<Monitor>;
 };
 

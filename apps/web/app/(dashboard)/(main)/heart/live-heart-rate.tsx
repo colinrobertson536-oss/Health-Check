@@ -112,6 +112,12 @@ export function LiveHeartRate() {
       if (errorName === "NotFoundError" && selectedDevice) {
         disconnect("The selected device’s heart-rate service is unavailable. Check Heart Rate Broadcast and try again.");
       } else if (errorName === "NotFoundError") {
+        const available = await bluetooth.getAvailability?.().catch(() => undefined);
+        if (active.current !== attempt) return;
+        if (available === false) {
+          disconnect("Bluetooth is unavailable. Turn on Bluetooth and check browser permissions. In Brave, enable Web Bluetooth API in brave://flags and relaunch.");
+          return;
+        }
         disconnect(scanAll
           ? "No device selected. Check that Bluetooth is on and Heart Rate Broadcast is enabled."
           : "No device selected. If your band is missing, try Scan all devices.");
