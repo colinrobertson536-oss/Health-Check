@@ -1,6 +1,7 @@
 export * from "./users";
 export * from "./sources";
 export * from "./observations";
+export * from "./heart-rate";
 export * from "./medications";
 export * from "./conditions";
 export * from "./encounters";

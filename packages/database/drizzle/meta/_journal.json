@@ -71,6 +71,13 @@
       "when": 1777514553853,
       "tag": "0009_wooden_darwin",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796279096125,
+      "tag": "0010_phone_heart_rate",
+      "breakpoints": true
     }
   ]
 }

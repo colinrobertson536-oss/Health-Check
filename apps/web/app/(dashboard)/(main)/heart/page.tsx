@@ -17,6 +17,7 @@ import { TitleActionHeader } from "@/components/title-action-header";
 import { HeartVisualizer } from "./heart-visualizer";
 import { LatestHeartTrends } from "./latest-heart-trends";
 import { LiveHeartRate } from "./live-heart-rate";
+import { RecordedHeartRate } from "./recorded-heart-rate";
 
 const RANGES = [
   { key: "1m", label: "1M", days: 30 },
@@ -295,6 +296,7 @@ export default function HeartPage() {
       />
 
       <LiveHeartRate />
+      <RecordedHeartRate />
       <LatestHeartTrends />
 
       {isLoading ? (
