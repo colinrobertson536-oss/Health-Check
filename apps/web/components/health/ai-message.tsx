@@ -17,7 +17,7 @@ export function AIMessageBubble({ role, content, sources }: AIMessageBubbleProps
         <span
           className="text-[10px] font-semibold uppercase tracking-[0.06em] text-accent-500 font-mono"
         >
-          OpenVitals AI
+          Health Check AI
         </span>
       )}
       <div

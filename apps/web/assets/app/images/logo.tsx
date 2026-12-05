@@ -71,7 +71,7 @@ export function LogoWordmark({
         className={cn("text-[16px] font-semibold font-mono", wordmarkClassName)}
         {...workmarkProps}
       >
-        OpenVitals
+        Health Check
       </span>
     </div>
   );

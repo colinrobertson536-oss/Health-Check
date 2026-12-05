@@ -6,7 +6,7 @@ Record the heart-rate readings that a WHOOP band broadcasts over Bluetooth. The 
 
 1. Use a Mac with Xcode 16 or later and an iPhone running iOS 17 or later. Open `HealthCheckRecorder.xcodeproj` in Xcode.
 2. Connect and unlock the iPhone. In the app target's **Signing & Capabilities**, select your Apple Developer or Personal Team. Select your iPhone as the run destination and choose **Product → Run**. If Xcode prompts for Developer Mode, follow the instructions on the iPhone. [Running an app on a physical device](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)
-3. In the recorder, enter the HTTPS address of your Health Check deployment and sign in with your Health Check email and password. For the hosted Health Check instance, use `https://health-check-5ny9.vercel.app`.
+3. In the recorder, enter the HTTPS address of your Health Check deployment and sign in with your Health Check email and password.
 
 Apple Personal Team provisioning expires after seven days. Run the app again from Xcode to renew the installation. [Apple developer account options](https://developer.apple.com/help/account/basics/about-your-developer-account/)
 

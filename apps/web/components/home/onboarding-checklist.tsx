@@ -128,7 +128,7 @@ function ExpandedChecklistContent({ items }: { items: ChecklistItem[] }) {
           Getting Started
         </SheetTitle>
         <SheetDescription className="mt-1.5 text-[14px] text-neutral-500 font-display max-w-xs mx-auto">
-          Set up OpenVitals to get the most out of your health data —{" "}
+          Set up Health Check to get the most out of your health data —{" "}
           {completed} of {items.length} complete.
         </SheetDescription>
       </div>

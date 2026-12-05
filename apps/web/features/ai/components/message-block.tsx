@@ -32,7 +32,7 @@ export function MessageBlock({ message, onArtifactClick }: MessageBlockProps) {
       <div className={cn('flex max-w-[85%] flex-col gap-2', isUser ? 'items-end' : 'items-start')}>
         {!isUser && (
           <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-accent-500 font-mono">
-            OpenVitals AI
+            Health Check AI
           </span>
         )}
 

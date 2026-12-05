@@ -7,7 +7,7 @@ import { getAppUrl } from "@/lib/app-url";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "OpenVitals",
+  title: "Health Check",
   description: "Your personal health data platform",
 };
 

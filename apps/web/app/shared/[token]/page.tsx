@@ -73,7 +73,7 @@ export default function SharedDataPage({
             {error?.message ?? 'This share link may have expired or been revoked.'}
           </p>
           <Button asChild className="mt-4">
-            <Link href="/">Go to OpenVitals</Link>
+            <Link href="/">Go to Health Check</Link>
           </Button>
         </div>
       </div>
@@ -387,7 +387,7 @@ function SharedDataView({
         {/* Footer */}
         <div className="mt-8 text-center">
           <p className="text-[10px] font-mono text-neutral-400">
-            This data was shared via OpenVitals. It is provided for informational purposes only.
+            This data was shared via Health Check. It is provided for informational purposes only.
           </p>
           <Link
             href="/"

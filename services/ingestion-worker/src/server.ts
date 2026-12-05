@@ -2,7 +2,12 @@ import { createServer, IncomingMessage, ServerResponse } from 'http';
 import { processWorkflow } from './workflow';
 
 const PORT = parseInt(process.env.PORT ?? '4000', 10);
-const WEBHOOK_SECRET = process.env.RENDER_WEBHOOK_SECRET ?? 'dev-secret-change-me';
+const WEBHOOK_SECRET =
+  process.env.RENDER_WEBHOOK_SECRET ??
+  (process.env.NODE_ENV === 'production' ? undefined : 'dev-secret-change-me');
+if (!WEBHOOK_SECRET) {
+  throw new Error('RENDER_WEBHOOK_SECRET must be set in production');
+}
 
 function parseBody(req: IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {

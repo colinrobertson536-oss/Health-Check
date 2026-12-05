@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { Logo } from "@/assets/app/images/logo";
-import { GITHUB_URL, LINKEDIN_URL, X_URL } from "@/constants/app";
+import { GITHUB_URL } from "@/constants/app";
 import { DashBadge } from "@/components/decorations/dot-badge";
 const linkHrefs: Record<string, string> = {
   Privacy: "/privacy",
   Terms: "/terms",
   Integrations: "/features/integrations",
   GitHub: GITHUB_URL,
-  Xtwitter: X_URL,
-  LinkedIn: LINKEDIN_URL,
 };
 
 const columns = [
@@ -74,15 +72,6 @@ export function Footer() {
         <div className="border-t border-neutral-200 px-8 md:px-10 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Logo className="size-5 text-neutral-900" />
-
-            <a
-              href={X_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono text-[11px] text-neutral-400 hover:text-neutral-900 transition-colors"
-            >
-              X (Twitter)
-            </a>
             <a
               href={GITHUB_URL}
               target="_blank"
@@ -91,17 +80,9 @@ export function Footer() {
             >
               GitHub
             </a>
-            <a
-              href={LINKEDIN_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono text-[11px] text-neutral-400 hover:text-neutral-900 transition-colors"
-            >
-              LinkedIn
-            </a>
           </div>
           <span className="font-mono text-[11px] text-neutral-400">
-            {`@OpenVitals ${new Date().getFullYear()}. All rights reserved.`}
+            {`Health Check, built on Health Check (GPL-3.0).`}
           </span>
         </div>
       </div>
