@@ -4,14 +4,14 @@ import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAppUrl } from "@/lib/app-url";
-import { RECORDING_WINDOW_MS } from "@/lib/recorded-heart-rate";
+import { RECORDING_WINDOW_MS, type RecordingDay, type RecordingMinute } from "@/lib/recorded-heart-rate";
 import { auth } from "@/server/auth";
 
 const MAX_READINGS = 3000;
 const MAX_BATCH_SAMPLES = 500;
 const MAX_BATCH_BYTES = 80_000;
 const CSV_PAGE_SIZE = 4000;
-const MAX_EXPORT_MS = 26 * 60 * 60 * 1000; // Includes local days with a daylight saving change.
+const MAX_DAY_MS = 26 * 60 * 60 * 1000; // Includes local days with a daylight saving change.
 const epochMillis = z.number().int().min(0).max(253402300799999);
 const batchSchema = z.object({
   samples: z.array(z.object({
@@ -124,19 +124,21 @@ export async function GET(request: Request) {
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user.id) return json({ error: "Sign in to view recordings." }, 401);
 
-  const db = getDb();
-  const user = eq(heartRateSamples.userId, session.user.id);
   const params = new URL(request.url).searchParams;
   const start = params.get("fromMs");
-  if (params.get("format") === "csv") {
+  const format = params.get("format");
+  if (format === "csv" || format === "day") {
     const from = parseDateParam(start);
     const until = parseDateParam(params.get("untilMs"));
-    if (from === null || until === null || until <= from || until - from > MAX_EXPORT_MS) {
-      return json({ error: "Choose a valid day to export." }, 400);
+    if (from === null || until === null || until <= from || until - from > MAX_DAY_MS) {
+      return json({ error: "Choose a valid recording day." }, 400);
     }
-    return exportDay(session.user.id, from, until);
+    if (format === "csv") return exportDay(session.user.id, from, until);
+    return json(await summarizeDay(session.user.id, from, until));
   }
 
+  const db = getDb();
+  const user = eq(heartRateSamples.userId, session.user.id);
   let fromMs: number;
   if (start === null) {
     const [latest] = await db.select({ recordedAt: heartRateSamples.recordedAt })
@@ -165,6 +167,28 @@ function parseDateParam(value: string | null) {
   if (value === null || !/^\d{1,15}$/.test(value)) return null;
   const result = epochMillis.safeParse(Number(value));
   return result.success ? result.data : null;
+}
+
+async function summarizeDay(userId: string, fromMs: number, untilMs: number): Promise<RecordingDay> {
+  // Weight each observed second equally, even if it contains multiple samples.
+  const result = await getDb().execute<RecordingMinute>(sql`
+    WITH observed_seconds AS (
+      SELECT date_trunc('second', ${heartRateSamples.recordedAt}, 'UTC') AS second_at,
+        avg(${heartRateSamples.bpm}) AS bpm
+      FROM ${heartRateSamples}
+      WHERE ${heartRateSamples.userId} = ${userId}
+        AND ${heartRateSamples.recordedAt} >= ${new Date(fromMs).toISOString()}::timestamptz
+        AND ${heartRateSamples.recordedAt} < ${new Date(untilMs).toISOString()}::timestamptz
+      GROUP BY 1
+    )
+    SELECT (extract(epoch FROM date_trunc('minute', second_at, 'UTC')) * 1000)::float8 AS "startMs",
+      avg(bpm)::float8 AS "averageBpm",
+      count(*)::integer AS "recordedSeconds"
+    FROM observed_seconds
+    GROUP BY 1
+    ORDER BY 1
+  `);
+  return { minutes: result.rows };
 }
 
 function exportDay(userId: string, fromMs: number, untilMs: number) {
