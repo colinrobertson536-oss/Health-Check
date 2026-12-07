@@ -20,6 +20,8 @@
 
 ---
 
+> **Actively maintained:** this project is public and I'll keep pushing updates to improve it. Issues and ideas are welcome.
+
 ## Install Health Check
 
 Install [Node.js 22+](https://nodejs.org) and [Docker with Compose](https://docs.docker.com/compose/install/), then clone this repository with a GitHub account that has access.
@@ -52,6 +54,16 @@ The iPhone recorder saves timestamped Bluetooth heart-rate readings while the ph
 For recorded recovery, resting heart rate, HRV, and daily trends, create your own WHOOP developer app and follow the [WHOOP cloud setup guide](WHOOP_CLOUD_SETUP.md). Register the HTTPS callback for your own deployment and keep its client secret in that deployment's environment settings. After connecting under **Integrations**, open **Heart** to browse recorded days and see how recent readings compare with your personal history.
 
 A clinician uses an ECG tracing to confirm AFib. The Heart page shows BPM and descriptive changes in your recorded readings. [AFib guideline](https://professional.heart.org/en/science-news/2023-acc-aha-accp-hrs-guideline-for-the-diagnosis-and-management-of-atrial-fibrillation)
+
+## Screenshots
+
+The Heart page, shown with generated demo data (not real readings).
+
+![Recorded heart rate: day overview and 15-minute detail](docs/screenshots/heart-recorded.png)
+
+![Heart visualizer with daily WHOOP metrics](docs/screenshots/heart-visualizer.png)
+
+![Daily trends for resting heart rate, HRV, recovery and more](docs/screenshots/heart-trends.png)
 
 ## About OpenVitals
 
