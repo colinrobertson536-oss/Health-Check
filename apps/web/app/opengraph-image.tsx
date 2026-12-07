@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { APP_DOMAIN } from "@/constants/app";
 
-export const alt = "OpenVitals — Your personal health data platform";
+export const alt = "Health Check — Your personal health data platform";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

@@ -37,7 +37,7 @@ import cernerIcon from "@/assets/marketing/brand-logos/cerner-icon.png";
 import { GetStartedCard } from "@/features/marketing/components/get-started-card";
 
 export const metadata: Metadata = {
-  title: "Integrations | OpenVitals",
+  title: "Integrations | Health Check",
   description:
     "Connect your wearables, health platforms, and lab services. Sync data from Whoop, Apple Watch, Fitbit, Garmin, Oura, Quest, LabCorp, and more.",
 };
@@ -186,7 +186,7 @@ const steps = [
     number: "03",
     title: "Sync automatically",
     description:
-      "Data flows in automatically. Sync on demand or let OpenVitals pull new observations on a schedule.",
+      "Data flows in automatically. Sync on demand or let Health Check pull new observations on a schedule.",
     icon: RefreshCw,
   },
   {
@@ -257,7 +257,7 @@ export default function FeaturesIntegrationsPage() {
             Unify your health data.
           </h1>
           <p className="mt-6 font-mono text-[14px] text-neutral-400 leading-[1.65] max-w-lg">
-            OpenVitals integrates with the wearables, health platforms, lab
+            Health Check integrates with the wearables, health platforms, lab
             services, and medical records systems you already use. One dashboard
             for all your health data.
           </p>

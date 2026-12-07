@@ -36,6 +36,7 @@ function verifyWebhookRequest(
   }
 
   const rawSignature =
+    request.headers.get('x-health-check-signature') ??
     request.headers.get('x-openvitals-signature') ??
     request.headers.get('x-webhook-signature');
   if (!rawSignature) return false;

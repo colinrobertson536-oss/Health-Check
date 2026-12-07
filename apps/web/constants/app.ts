@@ -1,7 +1,5 @@
-const APP_DOMAIN = "OpenVitals.io";
-const APP_URL = "https://openvitals.io";
-const GITHUB_URL = "https://github.com/zmeyer44/OpenVitals";
-const X_URL = "https://x.com/zachmeyer";
-const LINKEDIN_URL = "https://www.linkedin.com/in/zach-meyer-68a558168/";
+const APP_DOMAIN = "Health Check";
+const GITHUB_URL = "https://github.com/colinrobertson536-oss/Health-Check";
+const UPSTREAM_URL = "https://github.com/zmeyer44/OpenVitals";
 
-export { APP_DOMAIN, APP_URL, GITHUB_URL, X_URL, LINKEDIN_URL };
+export { APP_DOMAIN, GITHUB_URL, UPSTREAM_URL };

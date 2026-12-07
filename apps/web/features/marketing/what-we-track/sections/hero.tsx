@@ -18,7 +18,7 @@ export function Hero() {
 
         <p className="mt-6 font-mono text-[14px] text-neutral-400 leading-[1.65] max-w-lg">
           From metabolic panels and hormone levels to wearable metrics and
-          cardiac markers — OpenVitals tracks, trends, and contextualizes every
+          cardiac markers — Health Check tracks, trends, and contextualizes every
           biomarker that matters.
         </p>
 

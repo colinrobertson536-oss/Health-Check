@@ -62,7 +62,7 @@ export function WhyUs() {
         </div>
         <div className="lg:col-span-5 lg:col-start-8 mt-4 lg:mt-0">
           <p className="text-pretty font-mono text-[16px] leading-[120%] tracking-[-0.02rem] lg:text-[18px] lg:tracking-[-0.0225rem] text-neutral-500">
-            OpenVitals helps individuals and practitioners understand health
+            Health Check helps individuals and practitioners understand health
             data across the entire biomarker landscape.
           </p>
         </div>

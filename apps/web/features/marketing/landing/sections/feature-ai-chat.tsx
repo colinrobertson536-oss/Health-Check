@@ -104,7 +104,7 @@ export function AiChat() {
                   "0 1px 2px rgba(0,0,0,0.03), 0 4px 16px rgba(0,0,0,0.04)",
               }}
             >
-              <BrowserWindow title="OpenVitals AI Chat">
+              <BrowserWindow title="Health Check AI Chat">
                 <div className="p-5 space-y-4">
                   {/* User message 1 */}
                   <div

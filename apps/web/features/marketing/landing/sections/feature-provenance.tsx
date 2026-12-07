@@ -18,7 +18,7 @@ export function Provenance() {
           <div className="pr-8 pb-8 md:pb-0">
             <DashBadge className="mb-6 text-neutral-300">Provenance</DashBadge>
             <p className="font-display text-[15px] text-neutral-400 leading-[1.6] max-w-[280px]">
-              Every value in OpenVitals traces back to its source — with full
+              Every value in Health Check traces back to its source — with full
               transparency on how it was parsed, coded, and confirmed.
             </p>
           </div>

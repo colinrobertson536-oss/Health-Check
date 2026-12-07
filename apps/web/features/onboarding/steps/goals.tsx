@@ -76,7 +76,7 @@ export function GoalsStep({ data, onChange, onNext, onBack, direction }: GoalsSt
     <StepLayout
       stepKey="goals"
       direction={direction}
-      title="What brings you to OpenVitals?"
+      title="What brings you to Health Check?"
       subtitle="Select everything that applies. This helps us customize your dashboard and recommendations."
       why="Why? We'll prioritize features and insights based on your goals."
       wide

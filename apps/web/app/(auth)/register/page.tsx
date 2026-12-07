@@ -114,7 +114,7 @@ export default function RegisterPage() {
       </form>
 
       <p className="mt-4 text-center text-[11px] leading-relaxed text-neutral-400 font-body">
-        By creating an account, you agree to OpenVitals&apos; open-source
+        By creating an account, you agree to Health Check&apos;s open-source
         license. Your health data is encrypted and never shared without your
         explicit consent.
       </p>

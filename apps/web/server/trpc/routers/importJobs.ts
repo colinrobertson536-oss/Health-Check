@@ -26,7 +26,11 @@ type WorkerTriggerParams = {
 async function triggerWorker(db: Database, params: WorkerTriggerParams) {
   const workerUrl = process.env.RENDER_WORKER_URL ?? "http://localhost:4000";
   const webhookSecret =
-    process.env.RENDER_WEBHOOK_SECRET ?? "dev-secret-change-me";
+    process.env.RENDER_WEBHOOK_SECRET ??
+    (process.env.NODE_ENV === "production" ? undefined : "dev-secret-change-me");
+  if (!webhookSecret) {
+    throw new Error("RENDER_WEBHOOK_SECRET must be set in production");
+  }
 
   try {
     const response = await fetch(`${workerUrl}/api/workflows/trigger`, {
